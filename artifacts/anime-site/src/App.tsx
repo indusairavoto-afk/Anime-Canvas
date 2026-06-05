@@ -27,21 +27,19 @@ function Router() {
   return (
     <div className="min-h-[100dvh] bg-black text-white selection:bg-white selection:text-black">
       <Topbar />
-      <div className="flex pt-14">
-        <Sidebar />
-        <main className="flex-1 min-w-0 ml-14">
-          <Switch>
-            <Route path="/" component={Home} />
-            <Route path="/browse" component={Browse} />
-            <Route path="/anime/:id" component={AnimeDetail} />
-            <Route path="/watch/:episodeId" component={Watch} />
-            <Route path="/community" component={Community} />
-            <Route path="/community/:id" component={CommunityPostDetail} />
-            <Route path="/schedule" component={Schedule} />
-            <Route component={NotFound} />
-          </Switch>
-        </main>
-      </div>
+      <Sidebar />
+      <main className="pt-14 pl-[72px]">
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/browse" component={Browse} />
+          <Route path="/anime/:id" component={AnimeDetail} />
+          <Route path="/watch/:episodeId" component={Watch} />
+          <Route path="/community" component={Community} />
+          <Route path="/community/:id" component={CommunityPostDetail} />
+          <Route path="/schedule" component={Schedule} />
+          <Route component={NotFound} />
+        </Switch>
+      </main>
     </div>
   );
 }
