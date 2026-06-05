@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "wouter";
-import { ThumbsUp, MessageCircle, PenLine, X } from "lucide-react";
+import { ThumbsUp, MessageCircle, PenLine, X, Pin, Users } from "lucide-react";
 import {
   useListCommunityPosts,
   getListCommunityPostsQueryKey,
@@ -42,141 +42,165 @@ export default function Community() {
     );
   };
 
+  const pinnedPosts = posts?.slice(0, 3) ?? [];
+  const regularPosts = posts?.slice(3) ?? [];
+
   return (
     <div className="bg-black text-white min-h-screen">
-      <div className="border-b border-white/5 pt-12 pb-8 px-4 sm:px-8 lg:px-16">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <motion.h1 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="font-serif text-5xl text-white">
-            Community
-          </motion.h1>
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 border border-white/20 px-5 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-colors"
-            data-testid="button-new-post"
+      {/* COMMUNITY HUB HERO */}
+      <section className="relative overflow-hidden border-b border-white/5">
+        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.02] to-transparent" />
+        <div className="relative text-center py-16 px-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="w-16 h-16 bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6"
           >
-            <PenLine className="w-3.5 h-3.5" />
-            New Post
-          </motion.button>
+            <Users className="w-7 h-7 text-white/60" />
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+            <h1 className="font-serif text-5xl text-white mb-3">
+              COMMUNITY <span className="text-white/30">HUB</span>
+            </h1>
+            <p className="text-white/50 text-sm max-w-md mx-auto">
+              Join the discussion, share your art, and connect with fellow anime enthusiasts.
+            </p>
+          </motion.div>
         </div>
+      </section>
 
-        {/* Category tabs */}
-        <div className="max-w-5xl mx-auto mt-8 flex gap-1 flex-wrap">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategory(cat)}
-              className={`px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors ${category === cat ? "bg-white text-black" : "text-white/40 hover:text-white"}`}
-              data-testid={`tab-category-${cat}`}
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8">
+        {/* PINNED POSTS */}
+        {pinnedPosts.length > 0 && (
+          <div className="mb-10">
+            <div className="flex items-center gap-2 mb-4">
+              <Pin className="w-3.5 h-3.5 text-white/30" />
+              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-white/40">Pinned Posts</span>
+            </div>
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
             >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
+              {pinnedPosts.map((post) => (
+                <motion.div key={post.id} variants={fadeUp}>
+                  <Link href={`/community/${post.id}`}>
+                    <div className="group relative border border-white/5 hover:border-white/20 transition-all cursor-pointer overflow-hidden aspect-[4/3] flex flex-col">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10" />
+                      <div className="absolute inset-0 bg-white/[0.015]" />
+                      <div className="relative z-20 flex flex-col h-full p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-[8px] font-mono uppercase tracking-widest border border-white/15 px-2 py-0.5 text-white/50">{post.category}</span>
+                          <span className="flex items-center gap-1 text-[8px] font-mono text-white bg-white/10 px-2 py-0.5">
+                            <Pin className="w-2 h-2" /> PINNED
+                          </span>
+                        </div>
+                        <div className="mt-auto">
+                          <h3 className="text-white font-medium text-sm leading-snug mb-1 line-clamp-2">{post.title}</h3>
+                          <p className="text-white/40 text-[10px] font-mono">by {post.username}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        )}
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-16 py-10">
-        {/* Create Post Form */}
+        {/* CREATE POST + CATEGORY TABS */}
+        <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+          <div className="flex gap-1 flex-wrap">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={`px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest transition-colors ${category === cat ? "bg-white text-black" : "text-white/40 hover:text-white border border-white/5 hover:border-white/20"}`}
+                data-testid={`tab-${cat}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="flex items-center gap-2 border border-white/15 px-4 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-colors flex-shrink-0"
+            data-testid="btn-new-post"
+          >
+            <PenLine className="w-3.5 h-3.5" /> New Post
+          </button>
+        </div>
+
+        {/* Create form */}
         {showForm && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="border border-white/15 p-6 mb-10 space-y-4"
+            className="border border-white/10 p-5 mb-6 space-y-4"
           >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-serif text-xl text-white">New Post</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-lg text-white">New Post</h3>
               <button onClick={() => setShowForm(false)} className="text-white/30 hover:text-white transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <input
-                type="text"
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="bg-transparent border-b border-white/10 pb-2 text-white text-sm placeholder:text-white/25 focus:outline-none focus:border-white/30 transition-colors"
-                data-testid="input-post-username"
-              />
-              <select
-                value={postCategory}
-                onChange={(e) => setPostCategory(e.target.value)}
-                className="bg-black border-b border-white/10 pb-2 text-white/70 text-sm focus:outline-none focus:border-white/30"
-                data-testid="select-post-category"
-              >
-                {CATEGORIES.filter((c) => c !== "All").map((c) => (
-                  <option key={c} value={c} className="bg-black">{c}</option>
-                ))}
+              <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)}
+                className="bg-transparent border-b border-white/10 pb-2 text-white text-sm placeholder:text-white/25 focus:outline-none" data-testid="input-username" />
+              <select value={postCategory} onChange={(e) => setPostCategory(e.target.value)}
+                className="bg-black border-b border-white/10 pb-2 text-white/70 text-sm focus:outline-none" data-testid="select-category">
+                {CATEGORIES.filter((c) => c !== "All").map((c) => <option key={c} value={c} className="bg-black">{c}</option>)}
               </select>
             </div>
-            <input
-              type="text"
-              placeholder="Title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-transparent border-b border-white/10 pb-2 text-white text-sm placeholder:text-white/25 focus:outline-none focus:border-white/30 transition-colors"
-              data-testid="input-post-title"
-            />
-            <textarea
-              placeholder="What's on your mind?"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={4}
-              className="w-full bg-transparent text-white/80 text-sm placeholder:text-white/25 focus:outline-none resize-none"
-              data-testid="input-post-content"
-            />
+            <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)}
+              className="w-full bg-transparent border-b border-white/10 pb-2 text-white text-sm placeholder:text-white/25 focus:outline-none" data-testid="input-title" />
+            <textarea placeholder="What's on your mind?" value={content} onChange={(e) => setContent(e.target.value)} rows={4}
+              className="w-full bg-transparent text-white/80 text-sm placeholder:text-white/25 focus:outline-none resize-none" data-testid="input-content" />
             <div className="flex justify-end">
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleSubmit}
-                disabled={createPost.isPending}
-                className="bg-white text-black px-8 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-white/90 transition-colors disabled:opacity-40"
-                data-testid="button-submit-post"
-              >
+              <button onClick={handleSubmit} disabled={createPost.isPending}
+                className="bg-white text-black px-8 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-white/90 transition-colors disabled:opacity-40" data-testid="btn-submit">
                 {createPost.isPending ? "Posting..." : "Publish"}
-              </motion.button>
+              </button>
             </div>
           </motion.div>
         )}
 
+        {/* Posts list */}
         {isLoading ? (
-          <div className="space-y-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-28 bg-white/[0.02] animate-pulse border border-white/5" />
-            ))}
-          </div>
-        ) : !posts?.length ? (
-          <div className="text-center py-24">
-            <p className="text-white/20 font-serif text-3xl mb-3">No posts yet</p>
-            <p className="text-white/30 text-sm font-mono uppercase tracking-widest">Be the first to post</p>
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-24 bg-white/[0.02] animate-pulse border border-white/5" />)}
           </div>
         ) : (
-          <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3">
-            {posts.map((post) => (
+          <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-2">
+            {/* Create post input row */}
+            <div className="flex items-center gap-3 border border-white/5 p-4 mb-3">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user" alt="" className="w-8 h-8 rounded-full grayscale flex-shrink-0" />
+              <button
+                onClick={() => setShowForm(true)}
+                className="flex-1 text-left text-white/25 text-sm hover:text-white/40 transition-colors"
+              >
+                Create a post...
+              </button>
+            </div>
+
+            {regularPosts.map((post) => (
               <motion.div key={post.id} variants={fadeUp}>
                 <Link href={`/community/${post.id}`}>
-                  <div
-                    className="group border border-white/5 p-6 hover:border-white/15 hover:bg-white/[0.02] transition-all cursor-pointer"
-                    data-testid={`card-post-${post.id}`}
-                  >
-                    <div className="flex items-start gap-4">
-                      <img src={post.avatarUrl} alt={post.username} className="w-9 h-9 rounded-full grayscale flex-shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3 mb-2 flex-wrap">
-                          <span className="text-[9px] font-mono uppercase tracking-widest border border-white/10 px-2 py-0.5 text-white/40">{post.category}</span>
-                          <span className="text-white text-sm font-medium truncate">{post.username}</span>
-                          <span className="text-white/25 text-[10px] font-mono">{new Date(post.createdAt).toLocaleDateString()}</span>
-                        </div>
-                        <h3 className="text-white font-serif text-xl group-hover:text-white/90 transition-colors mb-2 leading-snug">{post.title}</h3>
-                        <p className="text-white/50 text-sm line-clamp-2 leading-relaxed">{post.content}</p>
-                        <div className="flex items-center gap-5 mt-4 text-xs font-mono text-white/30 uppercase tracking-widest">
-                          <span className="flex items-center gap-1.5"><ThumbsUp className="w-3 h-3" />{post.likes}</span>
-                          <span className="flex items-center gap-1.5"><MessageCircle className="w-3 h-3" />{post.commentCount}</span>
-                        </div>
+                  <div className="group flex items-start gap-4 border border-white/5 p-5 hover:border-white/15 hover:bg-white/[0.02] transition-all cursor-pointer" data-testid={`post-${post.id}`}>
+                    <img src={post.avatarUrl} alt={post.username} className="w-9 h-9 rounded-full grayscale flex-shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                        <span className="text-[9px] font-mono uppercase tracking-widest border border-white/10 px-2 py-0.5 text-white/40">{post.category}</span>
+                        <span className="text-white text-xs font-medium">{post.username}</span>
+                        <span className="text-white/25 text-[9px] font-mono">{new Date(post.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      <h3 className="text-white font-serif text-lg group-hover:text-white/90 transition-colors mb-1">{post.title}</h3>
+                      <p className="text-white/45 text-sm line-clamp-2">{post.content}</p>
+                      <div className="flex items-center gap-5 mt-3 text-[10px] font-mono text-white/30 uppercase tracking-widest">
+                        <span className="flex items-center gap-1.5"><ThumbsUp className="w-3 h-3" />{post.likes}</span>
+                        <span className="flex items-center gap-1.5"><MessageCircle className="w-3 h-3" />{post.commentCount}</span>
                       </div>
                     </div>
                   </div>

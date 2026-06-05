@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import { Sidebar } from "@/components/sidebar";
+import { Topbar } from "@/components/topbar";
 
 import Home from "@/pages/home";
 import Browse from "@/pages/browse";
@@ -12,6 +12,7 @@ import AnimeDetail from "@/pages/anime-detail";
 import Watch from "@/pages/watch";
 import Community from "@/pages/community";
 import CommunityPostDetail from "@/pages/community-post-detail";
+import Schedule from "@/pages/schedule";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,20 +25,23 @@ const queryClient = new QueryClient({
 
 function Router() {
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-black text-white selection:bg-white selection:text-black">
-      <Navbar />
-      <main className="flex-1">
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/browse" component={Browse} />
-          <Route path="/anime/:id" component={AnimeDetail} />
-          <Route path="/watch/:episodeId" component={Watch} />
-          <Route path="/community" component={Community} />
-          <Route path="/community/:id" component={CommunityPostDetail} />
-          <Route component={NotFound} />
-        </Switch>
-      </main>
-      <Footer />
+    <div className="min-h-[100dvh] bg-black text-white selection:bg-white selection:text-black">
+      <Topbar />
+      <div className="flex pt-14">
+        <Sidebar />
+        <main className="flex-1 min-w-0 ml-14">
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/browse" component={Browse} />
+            <Route path="/anime/:id" component={AnimeDetail} />
+            <Route path="/watch/:episodeId" component={Watch} />
+            <Route path="/community" component={Community} />
+            <Route path="/community/:id" component={CommunityPostDetail} />
+            <Route path="/schedule" component={Schedule} />
+            <Route component={NotFound} />
+          </Switch>
+        </main>
+      </div>
     </div>
   );
 }
